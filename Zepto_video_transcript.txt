@@ -1,0 +1,266 @@
+
+Search in video
+Introduction
+Hi everyone, welcome back to the channel. A lot of you have been asking me to make a complete SQL data analysis
+project that's perfect for your data analyst portfolio. And today that's exactly what we're going to do. This is
+a great project if you're building your portfolio, practicing for interviews, or just want to improve your SQL skills.
+I'll also be sharing the code and the GitHub repository so you can follow along or reuse it in your own portfolio.
+So let's get started. All right. So, this is the data set that we're going to use. It's available on Kaggle and was
+Dataset Overview
+created by scraping publicly available product listings from Zeppto's official website.
+It contains product information like name, category, MRP,
+discount, stock availability, and more. Basically, everything you'd expect in a modern e-commerce inventory data set.
+There are a total of 3,732 rows and nine columns.
+Now, something important to note is each row in this data set represents a unique
+SKU or stock keeping unit. That means even if two products have the same name,
+they might differ in pack size, price, discount, or even the category they're listed under. That's the reason there
+are only 1681 unique values of product names even though we have 3.7 kilos in
+total. This is very common in e-commerce platforms to improve product visibility
+and of a variety of products. So let's quickly go through some of the
+few columns. We have the product category, product
+name, maximum retail price of the product. We have percentage discount offered on MRP. We have the available
+quantity column. Then we have the final selling price after discount is applied.
+We have the weight in grams column which gives the weight or volume of the product.
+We have a column called out of stock which is a boolean flag column uh which
+gives us true if the product is out of stock and false if the product is available. And lastly we have quantity
+column which gives us the number of units in the package for a packaged product. And if it's a non-packaged
+product then it just gives us the weight or volume of the product. So, we'll be using this data set to
+mimic real business scenarios. We'll write SQL queries to explore the data and uncover actionable insights that
+businesses actually care about, just like a real data analyst working in e-commerce would do.
+So, first things first, we'll download the data set from Kaggle.
+It's a zip file, so I'll extract it.
+And now that we have the CSV file ready to go, I'm opening up PG Admin because
+we're going to work with Postgress SQL for this project.
+Table Creation & Schema Setup
+I'll go ahead and create a new database.
+Or you can name your database anything. I'll name it uh Zepto
+maybe Zepto SQL project.
+Now let's create the table where we'll store this data. Let's call it zeppto.
+This is a good practice to write drop table statement. First
+let's write create table zapto.
+First, we'll create a SKU ID for each row, which will work as a primary key.
+Then we have the category column which will be var.
+We have the name column which is var. Again,
+let's make it not null because product name cannot be empty.
+Then we have the MRP column which should be numeric.
+We have the discount percent.
+Let's make it numeric as well.
+We have available quantity
+which will be integer. We have discounted
+selling price which will be numeric again.
+Next we have weight in grams which will be integer.
+We have out of stock which will be boolean.
+And finally we have quantity column which will be integer.
+Great. Let's run the query.
+Cool. The table is now ready. Let's go to schemas.
+Data Import
+Under tables, we can see Zepto. We can right click on it and click on import export data.
+Let's select the file name. There it is.
+and and the encoding should be UTF8.
+Delimiter should be comma and we should click on the header
+because we have headers in the CSV file. Next, if we check the columns to export,
+please remove SKU ID because this is not one of the original columns that was
+present in the data set before. We created it while creating the table. So, remove it. Now,
+great. Okay, we got some error. Let's check.
+Yep, this usually happens when the file isn't in UTF8 format. Some characters in
+the file are probably not being read properly.
+This is pretty common, actually.
+Let's go to the file.
+Now we just have to save it
+as CSV UTF8.
+There it is. CSV UTF8.
+And now this will work. Let's check again.
+Yep, it worked. So actually this is pretty common when we're working with scrape data or data
+sets exported from different systems. Once we convert the file into UTF8
+coding encoding it's done.
+Data Exploration
+Let's check if all the rows were imported or not.
+We'll do select
+count star from
+zapto.
+Yep, all the rows are there. Now let's see how the data looks.
+We'll do select star from zapto
+limit 10.
+Okay, the data looks good.
+Now let's look for null values.
+We'll do select star from zapto
+where name is null
+or
+category is null or MRP is null
+or discount
+percent is null. Then we have discounted
+selling price is null. Weight in grams is next.
+We have available quantity.
+Then we have
+out of stock. And finally we have
+quantity.
+Let's run the query.
+So thankfully we don't have any null values. That's great. [Music]
+Let's explore all the product categories available in the data.
+So all the different product categories.
+Select distinct category
+from zeppto and we'll also order it by category.
+Okay. So we have uh different categories like beverages, biscuits, chocolates,
+dairy products, fruits and vegetables, health and hygiene, home cleaning,
+even packaged food and personal care.
+Now let's see how many products are in stock and how many are out of stock.
+Let's write select
+out of stock count of
+SKU ID
+from Zapto. auto and we'll group it by
+out of stock.
+So, as you can see, we have 453 products that are out of stock currently and
+3,200 products are in stock and are available.
+Now let's check for product names which are present more than once in the SKUs.
+So basically product names present
+multiple times we'll do select
+name count of SKU ID
+we'll call it as number of SKUs
+or stocking units from zapto
+we'll group it by name having
+count of sku ID greater than one and we'll also order it
+by the count in descending order
+let's run the query.
+Okay. There are many products that are present multiple times.
+As I mentioned earlier, some products like Sunfist GP out there, they appear
+more than once under different categories or different packaging or different weights.
+This is actually common in e-commerce data and in this data set they're treated as separate SKUs. So it's normal
+and let's move forward. Now we'll do some data cleaning.
+Data Cleaning
+Let's check for any products where the price might be zero.
+We'll write select star from zapto
+where MRP equals zero
+or discounted
+selling price equals zero.
+Let's check. So, we do have a product with MRP as
+zero. This is impossible. Like this can't possibly happen. So, we'll have to
+delete this row. Let's write
+delete from zapto
+where MRP equals zero.
+Now I have to show you something. If you notice the MRP and discounted
+selling price, they are currently in pes not rupees because 1 kg of onion can't
+be 2500 rupees. Right? So we'll divide them both by 100 to convert them into
+rupees which is the standard way to look at prices
+we'll write update zapto set
+mrp equals mrp by 100.0
+discounted selling price
+equals discounted selling price by 100.0.
+Let's run the query. Okay. Now if we check
+from Zepto
+perfect now MRP and selling price have been converted into rupees. So it's
+perfect for an analysis.
+All right, now that we've explored and cleaned the data, it's time for the fun part. Let's dive into some business
+questions and use SQL to uncover valuable insights. I've prepared a list
+of business insights that we will find from the data. Let's go. I'll copy it.
+Business Insight Queries
+Let's go one by one.
+So first let's say we want to know the top 10 best value products based on the
+discount percentage. In other words, which products have the highest discount percentages?
+Let's write select
+distinct name MRP
+discount percent
+from Zepto and then we'll order it by discount %
+in descending order. And since we want the top 10, we limit it by 10.
+Nice. Uh the top 10 products have discount of 50% or more. That's massive.
+Massive discount. So this is useful for both customers
+looking for bargains and for the businesses to know which products are being heavily promoted.
+Now let's continue.
+Now let's check if any highriced items are out of stock or not
+because this can be a missed revenue opportunity. Let's write
+select distinct name
+MRP from zeppto
+where out of stock
+is true and
+MRP is greater than let's say 300. Well, we'll order it as well by MRP in
+descending order. Let's run it.
+Okay, so these are highriced products and the company might want to restock them as soon as possible if the
+customers are buying them frequently. Let's continue to the next one.
+So this one is really useful. We're going to estimate the total revenue for each category. Let's write
+select category and then we'll write sum of
+discounted selling price
+into available quantity
+and uh we will name it as total revenue. menu
+from Zepto. We will group it by category
+and we will order it by total revenue.
+Let's run the query. Okay. So these are the total estimated
+revenue for each category of products.
+Now next continue to the next one.
+Now let's try to find out what are the expensive products that hardly have any
+discounts. basically where the MRP is greater than 500 but discount percent is
+less than 10%.
+Let's write select distinct name
+MRP discount percent
+from Zepto
+where MRP is greater than 500
+and discount
+percent is less than 10. We will also order it
+by MRP in descending order and
+also order it by discount percent in descending order.
+Let's run the query.
+Okay, we can see these are the products and by looking at it, these are not
+premium products. So the reason they don't have any discounts is because these items are popular enough and they
+already sell well without any discounts.
+Let's move on to the next one.
+Now let's identify which product categories give the best average discount.
+Let's write select category.
+Now we'll find the average discount percent.
+We'll call it let's say average discount.
+Let's round it as well to two decimal places.
+And then we'll write from zeppto
+we will group it by category. We will also order it by the average
+discount in descending order. And finally, since we need the top five, we will limit it
+by five. Let's run the query.
+Okay, we can see that fruits and vegetables have the highest average discount of 15% followed by meats, fish
+and eggs and so on. This can be very useful for marketing teams to understand
+where price cuts are happening the most. Basically, in which product categories
+price cuts are the most and how they can optimize them accordingly. Let's move on to the next one.
+Okay. So now we'll calculate the price per gram for all the products that weigh
+over 100 g in weight and find the most value for money products.
+That's right. Select distinct name,
+weight in grams,
+discounted selling price.
+And then we will find out the price per gram which is discounted
+selling price divided by weight
+in grams. We can call it as
+price per gram. And let's round it off as well.
+Let's continue from zapto
+where weight in grams is greater than equal to 100
+and let's order it by price per gram.
+Let's run the query.
+Okay, let's run it again.
+So as you can see it is helpful for customers comparing value for money for
+products and even for internal pricing strategies.
+Now let's move on to the next question.
+We have to group all the products into weight categories low, medium and bulk based on their
+weight in grams. That's right. Select
+distinct name weight in grams
+and then we will have to write a case statement case when
+let's say weight in g is less than 1,000 g then
+we'll call it low.
+Let's say when weight in g is less than 5,000 g, we'll call it
+medium. else if it's greater than 5,000 g we'll
+call it bulk. Let's
+call this column as weight category
+and
+let's run the query.
+You can see there are a lot of products in low weight category.
+We've got some medium as well.
+Okay, perfect. Let's continue. Also, this kind of segmentation is
+helpful for packaging, delivery planning, and even bulk order strategies.
+And let's move on to our final question.
+Let's find out which category contributes the most to the overall
+inventory weight. Let's write select category
+sum of weight in grams
+into available quantity.
+Let's call it as total weight
+from zapto. We will group it by category
+and finally we will order it by total weight.
+Let's run the query.
+Again, this is really great for warehouse planning or identify bulky product categories.
+Final Thoughts
+And that's it. These are just a few examples of how you can extract real business insights using simple SQL
+queries. The beauty of this project is that it's very close to real world analyst work, especially in e-commerce
+or retail industry. And don't worry, I'll be sharing the full code and GitHub repository in the description so you can
+follow along or add this to your portfolio. If you found this video helpful, drop a like and let me know in
+the comments what kind of project you'd like me to cover next because I've got a bunch of exciting stuff coming up.
+[Music]
